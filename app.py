@@ -33,7 +33,7 @@ load_dotenv()
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
-db_url = os.environ.get("DATABASE_URL", "").strip()
+db_url = os.environ.get("DATABASE_URL", "postgresql://coaching_db_z3qj_user:r9igJLLXXxFwcV433zvX35USiY2j699f@dpg-d9ah2j0458ps739lf3m0-a/coaching_db_z3qj").strip()
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 if not db_url:
