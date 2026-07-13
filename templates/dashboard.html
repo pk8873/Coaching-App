@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>📊 Dashboard <span class="year-badge">{{ year }}</span></h1>
+  <button id="install-btn" class="btn" hidden>⬇️ Install App</button>
+</div>
+
+<div class="stats">
+  <div class="stat card"><div class="icon">👨‍🎓</div><div><div class="stat-num">{{ total_students }}</div><div class="muted">Students</div></div></div>
+  <div class="stat card"><div class="icon">🏫</div><div><div class="stat-num">{{ total_classes }}</div><div class="muted">Classes</div></div></div>
+  <div class="stat card"><div class="icon">💰</div><div><div class="stat-num">₹{{ '%.0f'|format(total_paid) }}</div><div class="muted">Collected</div></div></div>
+  <div class="stat card"><div class="icon">⚠️</div><div><div class="stat-num">₹{{ '%.0f'|format(total_due) }}</div><div class="muted">Due</div></div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Monthly Collection ({{ year }})</h3>
+    <canvas id="monthChart" height="140"></canvas>
+  </div>
+  <div class="card">
+    <h3>Paid vs Due ({{ paid_pct }}% collected)</h3>
+    <canvas id="pieChart" height="140"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Class-wise summary</h3>
+  <canvas id="classChart" height="90"></canvas>
+  <table class="tbl">
+    <thead><tr><th>Class</th><th>Students</th><th>Paid</th><th>Due</th><th>% Paid</th></tr></thead>
+    <tbody>
+    {% for c in class_stats %}
+      {% set total = (c.paid + c.due) or 1 %}
+      <tr>
+        <td><strong>{{ c.name }}</strong></td>
+        <td>{{ c.students }}</td>
+        <td>₹{{ '%.0f'|format(c.paid) }}</td>
+        <td>₹{{ '%.0f'|format(c.due) }}</td>
+        <td>{{ '%.1f'|format((c.paid / total) * 100) }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pending_bills %}
+<div class="card">
+  <h3>⏳ Pending Online Payments</h3>
+  <table class="tbl">
+    <thead><tr><th>Student</th><th>Class</th><th>Month</th><th>Amount</th><th>Screenshot</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for b in pending_bills %}
+      <tr>
+        <td>{{ b.student.name }}</td>
+        <td>{{ b.student.classroom.name }}</td>
+        <td>{{ b.month }}/{{ b.year }}</td>
+        <td>₹{{ '%.0f'|format(b.amount) }}</td>
+        <td>{% if b.screenshot %}<a href="/static/uploads/{{ b.screenshot }}" target="_blank">View</a>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('bill_approve', bid=b.id) }}" style="display:inline"><button class="btn success">✅ Approve</button></form>
+          <form method="post" action="{{ url_for('bill_reject', bid=b.id) }}" style="display:inline"><button class="btn danger">❌ Reject</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const monthly = {{ monthly|tojson }};
+  const labels = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  new Chart(document.getElementById('monthChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Collected (₹)', data: monthly, backgroundColor: '#0ea5e9' }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: { labels: ['Paid', 'Due'], datasets: [{ data: [{{ total_paid }}, {{ total_due }}], backgroundColor: ['#22c55e','#ef4444'] }] }
+  });
+  new Chart(document.getElementById('classChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ class_stats|map(attribute='name')|list|tojson }},
+      datasets: [
+        { label: 'Paid', data: {{ class_stats|map(attribute='paid')|list|tojson }}, backgroundColor: '#22c55e' },
+        { label: 'Due',  data: {{ class_stats|map(attribute='due') |list|tojson }}, backgroundColor: '#ef4444' },
+      ]
+    },
+    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+});
+</script>
+{% endblock %}

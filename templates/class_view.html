@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>🏫 {{ classroom.name }}</h1>
+  <a class="btn primary" href="{{ url_for('student_new') }}?class_id={{ classroom.id }}">➕ Add Student</a>
+</div>
+<form class="card row" method="get">
+  <input name="q" value="{{ q }}" placeholder="🔎 Search student by name" class="grow">
+  <button class="btn">Search</button>
+</form>
+<div class="card">
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Roll</th><th>Phone</th><th>Fee</th><th></th></tr></thead>
+  <tbody>
+    {% for s in students %}
+    <tr>
+      <td><a href="{{ url_for('student_view', sid=s.id) }}"><strong>{{ s.name }}</strong></a></td>
+      <td>{{ s.roll_no or '' }}</td>
+      <td>{{ s.phone or '' }}</td>
+      <td>₹{{ '%.0f'|format(s.monthly_fee) }}</td>
+      <td><a class="btn" href="{{ url_for('student_view', sid=s.id) }}">Open</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No students in this class yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

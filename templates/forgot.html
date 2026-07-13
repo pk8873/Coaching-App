@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap">
+<form method="post" class="card auth-card">
+  <h1>🔑 Forgot Password</h1>
+  <p class="muted">Enter your account email. A reset link will be generated.</p>
+  <label>Email<input name="email" type="email" required></label>
+  <button class="btn primary" type="submit">Send Reset Link</button>
+  <a href="{{ url_for('login') }}" class="link">Back to login</a>
+</form>
+</div>
+{% endblock %}

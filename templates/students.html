@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>👨‍🎓 All Students</h1>
+  <a class="btn primary" href="{{ url_for('student_new') }}">➕ New Student</a>
+</div>
+<form class="card row" method="get">
+  <input name="q" value="{{ q }}" placeholder="🔎 Search by name" class="grow">
+  <select name="class_id">
+    <option value="">All classes</option>
+    {% for c in classes %}<option value="{{ c.id }}" {% if cid==c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+</form>
+<div class="card">
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Class</th><th>Roll</th><th>Phone</th><th>Fee</th></tr></thead>
+  <tbody>
+  {% for s in students %}
+    <tr onclick="location='{{ url_for('student_view', sid=s.id) }}'" style="cursor:pointer">
+      <td><strong>{{ s.name }}</strong></td>
+      <td>{{ s.classroom.name }}</td>
+      <td>{{ s.roll_no or '' }}</td>
+      <td>{{ s.phone or '' }}</td>
+      <td>₹{{ '%.0f'|format(s.monthly_fee) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No students found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

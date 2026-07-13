@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap">
+  <form method="post" class="card auth-card">
+    <h1>🎓 {{ app_name }}</h1>
+    <p class="muted">Sign in to continue</p>
+    <label>Username<input name="username" required autofocus></label>
+    <label>Password<input name="password" type="password" required></label>
+    <button class="btn primary" type="submit">Login</button>
+    <a href="{{ url_for('forgot') }}" class="link">Forgot password?</a>
+  </form>
+</div>
+{% endblock %}

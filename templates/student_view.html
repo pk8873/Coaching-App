@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+{% set MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"] %}
+<div class="page-head">
+  <h1>👤 {{ student.name }}</h1>
+  <div class="row">
+    <a class="btn" href="{{ url_for('student_edit', sid=student.id) }}">✏️ Edit</a>
+    <form method="post" action="{{ url_for('student_delete', sid=student.id) }}" onsubmit="return confirm('Delete this student?')">
+      <button class="btn danger">🗑️ Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Details</h3>
+    <p><strong>Class:</strong> {{ student.classroom.name }}</p>
+    <p><strong>Roll:</strong> {{ student.roll_no or '-' }}</p>
+    <p><strong>Parent:</strong> {{ student.parent_name or '-' }}</p>
+    <p><strong>Phone:</strong> {{ student.phone or '-' }}</p>
+    <p><strong>WhatsApp:</strong> {{ student.whatsapp or '-' }}</p>
+    <p><strong>Email:</strong> {{ student.email or '-' }}</p>
+    <p><strong>DOB:</strong> {{ student.dob or '-' }}</p>
+    <p><strong>Address:</strong> {{ student.address or '-' }}</p>
+    <p><strong>Monthly fee:</strong> ₹{{ '%.2f'|format(student.monthly_fee) }}</p>
+  </div>
+  <div class="card">
+    <h3>Summary</h3>
+    <div class="stats compact">
+      <div class="stat"><div class="stat-num">₹{{ '%.0f'|format(total_paid) }}</div><div class="muted">Paid</div></div>
+      <div class="stat"><div class="stat-num">₹{{ '%.0f'|format(total_due) }}</div><div class="muted">Due</div></div>
+    </div>
+    <canvas id="studChart" height="120"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📥 Generate Bill</h3>
+  <form method="post" action="{{ url_for('bill_new', sid=student.id) }}" class="row">
+    <select name="month" required>
+      {% for i in range(1,13) %}<option value="{{ i }}">{{ MN[i-1] }}</option>{% endfor %}
+    </select>
+    <input name="year" type="number" value="{{ year }}" required>
+    <input name="amount" type="number" step="0.01" placeholder="Amount (default: monthly fee)">
+    <button class="btn primary">Generate + Notify</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>💳 Bills & Payments</h3>
+  <table class="tbl">
+    <thead><tr><th>Month</th><th>Amount</th><th>Paid</th><th>Status</th><th>Mode</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for b in bills %}
+      <tr>
+        <td>{{ MN[b.month-1] }} {{ b.year }}</td>
+        <td>₹{{ '%.0f'|format(b.amount) }}</td>
+        <td>₹{{ '%.0f'|format(b.paid_amount) }}</td>
+        <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+        <td>{{ b.mode or '-' }}</td>
+        <td>
+          <a class="btn small" target="_blank" href="{{ url_for('bill_pay_online', bid=b.id) }}">🔗 Online link</a>
+          <a class="btn small" target="_blank" href="{{ url_for('receipt', bid=b.id) }}">🧾 Receipt</a>
+          {% if b.status != 'paid' %}
+          <form method="post" action="{{ url_for('bill_pay_offline', bid=b.id) }}" style="display:inline">
+            <input type="hidden" name="paid_amount" value="{{ b.amount }}">
+            <button class="btn success small">💵 Mark paid (offline)</button>
+          </form>
+          {% endif %}
+          {% if b.status == 'pending' %}
+          <form method="post" action="{{ url_for('bill_approve', bid=b.id) }}" style="display:inline"><button class="btn success small">✅ Approve</button></form>
+          <form method="post" action="{{ url_for('bill_reject', bid=b.id) }}" style="display:inline"><button class="btn danger small">❌ Reject</button></form>
+          {% endif %}
+          <form method="post" action="{{ url_for('bill_delete', bid=b.id) }}" style="display:inline" onsubmit="return confirm('Delete bill?')"><button class="btn danger small">🗑️</button></form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No bills yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  new Chart(document.getElementById('studChart'), {
+    type: 'line',
+    data: { labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+      datasets: [{ label: 'Paid ₹ ({{ year }})', data: {{ monthly|tojson }}, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,.2)', fill: true, tension: .3 }] }
+  });
+});
+</script>
+{% endblock %}

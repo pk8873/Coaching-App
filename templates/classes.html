@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>🏫 Classes</h1>
+<form method="post" action="{{ url_for('class_new') }}" class="card row">
+  <input name="name" placeholder="Class name e.g. Class 10 - Math" required>
+  <input name="fee" type="number" step="0.01" placeholder="Default monthly fee">
+  <button class="btn primary">➕ Add class</button>
+</form>
+
+<div class="class-grid">
+{% for c in classes %}
+  <div class="card class-card">
+    <h3><a href="{{ url_for('class_view', cid=c.id) }}">{{ c.name }}</a></h3>
+    <p class="muted">Default fee: ₹{{ '%.2f'|format(c.fee) }}</p>
+    <p><strong>{{ c.students|length }}</strong> students</p>
+    <div class="row">
+      <a class="btn" href="{{ url_for('class_view', cid=c.id) }}">Open</a>
+      <form method="post" action="{{ url_for('class_delete', cid=c.id) }}" onsubmit="return confirm('Delete class and all its students?')">
+        <button class="btn danger">Delete</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">No classes yet. Add your first class above.</p>
+{% endfor %}
+</div>
+{% endblock %}

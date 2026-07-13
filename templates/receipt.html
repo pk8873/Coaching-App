@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Receipt #{{ bill.id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body><main class="container">
+<div class="card receipt">
+  <div class="receipt-head">
+    <h1>🧾 Receipt</h1>
+    <p>#{{ '%06d'|format(bill.id) }}</p>
+  </div>
+  <table class="tbl">
+    <tr><th>Student</th><td>{{ bill.student.name }}</td></tr>
+    <tr><th>Class</th><td>{{ bill.student.classroom.name }}</td></tr>
+    <tr><th>Roll</th><td>{{ bill.student.roll_no or '-' }}</td></tr>
+    <tr><th>Month</th><td>{{ month_name }} {{ bill.year }}</td></tr>
+    <tr><th>Amount</th><td>₹{{ '%.2f'|format(bill.amount) }}</td></tr>
+    <tr><th>Paid</th><td>₹{{ '%.2f'|format(bill.paid_amount) }}</td></tr>
+    <tr><th>Status</th><td><span class="badge {{ bill.status }}">{{ bill.status }}</span></td></tr>
+    <tr><th>Mode</th><td>{{ bill.mode or '-' }}</td></tr>
+    <tr><th>Paid at</th><td>{{ bill.paid_at.strftime('%Y-%m-%d %H:%M') if bill.paid_at else '-' }}</td></tr>
+  </table>
+  <p class="muted" style="text-align:center">Thank you!</p>
+  <div style="text-align:center"><button class="btn" onclick="window.print()">🖨️ Print</button></div>
+</div>
+</main></body></html>

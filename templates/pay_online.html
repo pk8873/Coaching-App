@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay Online - {{ bill.student.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head><body>
+<main class="container">
+{% with messages = get_flashed_messages() %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+<div class="card">
+  <h1>💳 Online Payment</h1>
+  <p><strong>{{ bill.student.name }}</strong> — {{ bill.student.classroom.name }}</p>
+  <p>Bill: <strong>{{ month_name }} {{ bill.year }}</strong></p>
+  <p>Amount: <strong>₹{{ '%.2f'|format(bill.amount) }}</strong></p>
+  {% if qr %}<div style="text-align:center"><img src="/static/uploads/{{ qr }}" style="max-width:260px;border-radius:12px"></div>{% endif %}
+  {% if upi %}<p style="text-align:center">UPI: <strong>{{ upi }}</strong></p>{% endif %}
+  <ol>
+    <li>Scan the QR / send to UPI above.</li>
+    <li>Upload your payment screenshot below.</li>
+    <li>Admin will approve and you'll get a receipt on WhatsApp.</li>
+  </ol>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <label class="full">Payment Screenshot*<input type="file" name="screenshot" accept="image/*" required></label>
+    <label class="full">Note (optional)<textarea name="note" placeholder="Transaction ref, etc."></textarea></label>
+    <div class="full"><button class="btn primary">Submit for approval</button></div>
+  </form>
+</div>
+</main></body></html>

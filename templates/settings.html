@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>⚙️ Settings</h1>
+<form method="post" enctype="multipart/form-data" class="card form-grid">
+  <label>App name<input name="app_name" value="{{ s.app_name }}"></label>
+  <label>UPI ID (for online payment)<input name="upi_id" value="{{ s.upi_id }}" placeholder="yourname@bank"></label>
+  <label>Telegram Bot Token<input name="telegram_token" value="{{ s.telegram_token }}"></label>
+  <label>Telegram Chat ID<input name="telegram_chat_id" value="{{ s.telegram_chat_id }}"></label>
+  <label>CallMeBot WhatsApp API Key<input name="callmebot_apikey" value="{{ s.callmebot_apikey }}"></label>
+  <label class="full">Payment QR (upload / replace)
+    <input name="qr" type="file" accept="image/*">
+    {% if s.payment_qr %}<br><img src="/static/uploads/{{ s.payment_qr }}" style="max-width:200px;margin-top:8px;border-radius:8px">{% endif %}
+  </label>
+  <hr class="full">
+  <label class="full">Change my password<input name="new_password" type="password" placeholder="Leave blank to keep current"></label>
+  <div class="full"><button class="btn primary">💾 Save</button></div>
+</form>
+<div class="card muted">
+  <h3>How to enable notifications</h3>
+  <p><strong>Telegram:</strong> Create a bot via <code>@BotFather</code>, paste token here, then message the bot and use <code>@userinfobot</code> to get your chat id.</p>
+  <p><strong>WhatsApp:</strong> Each student should register once at <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank">CallMeBot</a>. Paste your API key here.</p>
+</div>
+{% endblock %}
